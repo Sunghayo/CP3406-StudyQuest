@@ -31,7 +31,7 @@ All screenshots were captured from the running Android app.
 
 | Network error and retry | Quiz result | Learning progress |
 | :---: | :---: | :---: |
-| <img src="screenshots/04-network-error.png" alt="Dictionary network error with retry button" width="250"> | <img src="screenshots/05-results.png" alt="Completed quiz showing score and saved result" width="250"> | <img src="screenshots/06-progress.png" alt="Statistics for completed quizzes and accuracy" width="250"> |
+| <img src="screenshots/04-networkerror.png" alt="Dictionary network error with retry button" width="250"> | <img src="screenshots/05-results.png" alt="Completed quiz showing score and saved result" width="250"> | <img src="screenshots/06-progress.png" alt="Statistics for completed quizzes and accuracy" width="250"> |
 
 | Learning settings |
 | :---: |
