@@ -151,7 +151,7 @@ These are screenshots from two of the automated test runs in Android Studio. The
 
 | Navigation tests (3 passed) | Dictionary repository tests (5 passed) |
 | :---: | :---: |
-| <img src="screenshots/08-test1.png" alt="Android Studio showing three successful navigation tests" width="420"> | <img src="screenshots/09-test2.png" alt="Android Studio showing five successful dictionary repository tests" width="420"> |
+| <img src="screenshots/08-test1.png" alt="Android Studio showing three successful navigation tests" width="420"> | <img src="screenshots/08-test2.png" alt="Android Studio showing five successful dictionary repository tests" width="420"> |
 
 To run the automated tests from the project folder, use:
 
