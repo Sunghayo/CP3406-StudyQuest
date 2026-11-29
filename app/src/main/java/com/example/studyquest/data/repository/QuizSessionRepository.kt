@@ -13,10 +13,15 @@ class QuizSessionRepository(
         dao.observeAllSessions()
 
     suspend fun saveQuizResult(
+        sessionId: Long,
         difficulty: String,
         correctAnswers: Int,
         totalQuestions: Int
-    ) {
+    ): Boolean {
+        require(sessionId > 0L) {
+            "Session ID must be positive."
+        }
+
         require(totalQuestions > 0) {
             "Total questions must be greater than zero."
         }
@@ -26,11 +31,14 @@ class QuizSessionRepository(
         }
 
         val session = QuizSessionEntity(
+            id = sessionId,
             difficulty = difficulty,
             correctAnswers = correctAnswers,
             totalQuestions = totalQuestions
         )
 
-        dao.insertSession(session)
+        val insertedId = dao.insertSession(session)
+
+        return insertedId != -1L
     }
 }

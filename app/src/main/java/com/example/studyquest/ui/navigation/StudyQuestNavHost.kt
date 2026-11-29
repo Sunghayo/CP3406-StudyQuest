@@ -93,13 +93,15 @@ fun StudyQuestNavHost(
                 saveStatus = historyViewModel.saveStatus,
                 dictionaryState = dictionaryState,
 
-                onStartQuiz = {
-                    historyViewModel.resetSaveStatus()
+                onStartQuiz = { sessionId ->
+                    historyViewModel.startQuiz(sessionId)
                     dictionaryViewModel.clearLookup()
                 },
 
-                onQuizCompleted = { level, correct, total ->
+                onQuizCompleted = {
+                        sessionId, level, correct, total ->
                     historyViewModel.saveQuizResult(
+                        sessionId = sessionId,
                         difficulty = level,
                         correctAnswers = correct,
                         totalQuestions = total

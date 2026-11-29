@@ -32,17 +32,28 @@ class QuizHistoryViewModel(
     var saveStatus by mutableStateOf(SaveStatus.IDLE)
         private set
 
-    fun resetSaveStatus() {
-        if (saveStatus != SaveStatus.SAVING) {
-            saveStatus = SaveStatus.IDLE
-        }
+    private var activeSessionId: Long? = null
+
+    fun startQuiz(sessionId: Long) {
+        require(sessionId > 0L)
+
+        activeSessionId = sessionId
+        saveStatus = SaveStatus.IDLE
     }
 
     fun saveQuizResult(
+        sessionId: Long,
         difficulty: String,
         correctAnswers: Int,
         totalQuestions: Int
     ) {
+        require(sessionId > 0L)
+
+        if (activeSessionId != sessionId) {
+            activeSessionId = sessionId
+            saveStatus = SaveStatus.IDLE
+        }
+
         if (
             saveStatus == SaveStatus.SAVING ||
             saveStatus == SaveStatus.SAVED
@@ -55,14 +66,19 @@ class QuizHistoryViewModel(
         viewModelScope.launch {
             try {
                 repository.saveQuizResult(
+                    sessionId = sessionId,
                     difficulty = difficulty,
                     correctAnswers = correctAnswers,
                     totalQuestions = totalQuestions
                 )
 
-                saveStatus = SaveStatus.SAVED
+                if (activeSessionId == sessionId) {
+                    saveStatus = SaveStatus.SAVED
+                }
             } catch (exception: Exception) {
-                saveStatus = SaveStatus.ERROR
+                if (activeSessionId == sessionId) {
+                    saveStatus = SaveStatus.ERROR
+                }
             }
         }
     }
@@ -75,7 +91,8 @@ class QuizHistoryViewModel(
         override fun <T : ViewModel> create(
             modelClass: Class<T>
         ): T {
-            if (modelClass.isAssignableFrom(
+            if (
+                modelClass.isAssignableFrom(
                     QuizHistoryViewModel::class.java
                 )
             ) {

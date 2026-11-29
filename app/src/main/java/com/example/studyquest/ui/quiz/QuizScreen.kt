@@ -14,6 +14,17 @@ import com.example.studyquest.domain.quiz.QuizBank
 import com.example.studyquest.domain.quiz.QuizLogic
 import com.example.studyquest.ui.viewmodel.DictionaryUiState
 import com.example.studyquest.ui.viewmodel.SaveStatus
+import java.util.UUID
+
+private fun createQuizSessionId(): Long {
+    var id: Long
+
+    do {
+        id = UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE
+    } while (id == 0L)
+
+    return id
+}
 
 @Composable
 fun QuizScreen(
@@ -21,8 +32,8 @@ fun QuizScreen(
     largeTextEnabled: Boolean,
     saveStatus: SaveStatus,
     dictionaryState: DictionaryUiState,
-    onStartQuiz: () -> Unit,
-    onQuizCompleted: (String, Int, Int) -> Unit,
+    onStartQuiz: (Long) -> Unit,
+    onQuizCompleted: (Long, String, Int, Int) -> Unit,
     onLookupWord: (String) -> Unit,
     onClearLookup: () -> Unit,
     onBack: () -> Unit,
@@ -30,6 +41,10 @@ fun QuizScreen(
 ) {
     val questions = remember(difficulty) {
         QuizBank.questionsFor(difficulty)
+    }
+
+    var sessionId by rememberSaveable(difficulty) {
+        mutableLongStateOf(0L)
     }
 
     var started by rememberSaveable(difficulty) {
@@ -53,7 +68,10 @@ fun QuizScreen(
     }
 
     fun restartQuiz() {
-        onStartQuiz()
+        val newSessionId = createQuizSessionId()
+
+        sessionId = newSessionId
+        onStartQuiz(newSessionId)
         onClearLookup()
 
         questionIndex = 0
@@ -154,11 +172,14 @@ fun QuizScreen(
 
                         Button(
                             onClick = {
-                                onQuizCompleted(
-                                    difficulty,
-                                    correctAnswers,
-                                    questions.size
-                                )
+                                if (sessionId > 0L) {
+                                    onQuizCompleted(
+                                        sessionId,
+                                        difficulty,
+                                        correctAnswers,
+                                        questions.size
+                                    )
+                                }
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -195,11 +216,14 @@ fun QuizScreen(
 
                         Button(
                             onClick = {
-                                onQuizCompleted(
-                                    difficulty,
-                                    correctAnswers,
-                                    questions.size
-                                )
+                                if (sessionId > 0L) {
+                                    onQuizCompleted(
+                                        sessionId,
+                                        difficulty,
+                                        correctAnswers,
+                                        questions.size
+                                    )
+                                }
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -269,7 +293,12 @@ fun QuizScreen(
                             if (selectedOption == -1) {
                                 selectedOption = index
 
-                                if (QuizLogic.isCorrect(question, index)) {
+                                if (
+                                    QuizLogic.isCorrect(
+                                        question,
+                                        index
+                                    )
+                                ) {
                                     correctAnswers++
                                 }
                             }
@@ -435,11 +464,14 @@ fun QuizScreen(
                             } else {
                                 finished = true
 
-                                onQuizCompleted(
-                                    difficulty,
-                                    correctAnswers,
-                                    questions.size
-                                )
+                                if (sessionId > 0L) {
+                                    onQuizCompleted(
+                                        sessionId,
+                                        difficulty,
+                                        correctAnswers,
+                                        questions.size
+                                    )
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()

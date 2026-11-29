@@ -146,4 +146,63 @@ class QuizSessionDaoTest {
         assertNotEquals(results[0].id, results[1].id)
         assertTrue(results.all { it.id > 0 })
     }
+
+    @Test
+    fun duplicateSessionIdIsIgnored() = runBlocking {
+        val sessionId = 50000001L
+
+        val firstInsert = dao.insertSession(
+            QuizSessionEntity(
+                id = sessionId,
+                difficulty = "Beginner",
+                correctAnswers = 8,
+                totalQuestions = 10
+            )
+        )
+
+        val duplicateInsert = dao.insertSession(
+            QuizSessionEntity(
+                id = sessionId,
+                difficulty = "Beginner",
+                correctAnswers = 4,
+                totalQuestions = 10
+            )
+        )
+
+        val results = dao.observeAllSessions().first()
+
+        assertNotEquals(-1L, firstInsert)
+        assertEquals(-1L, duplicateInsert)
+        assertEquals(1, results.size)
+        assertEquals(8, results[0].correctAnswers)
+    }
+
+    @Test
+    fun differentSessionIdsAreStoredSeparately() = runBlocking {
+        dao.insertSession(
+            QuizSessionEntity(
+                id = 50000002L,
+                difficulty = "Beginner",
+                correctAnswers = 7,
+                totalQuestions = 10
+            )
+        )
+
+        dao.insertSession(
+            QuizSessionEntity(
+                id = 50000003L,
+                difficulty = "Beginner",
+                correctAnswers = 9,
+                totalQuestions = 10
+            )
+        )
+
+        val results = dao.observeAllSessions().first()
+
+        assertEquals(2, results.size)
+        assertEquals(
+            setOf(50000002L, 50000003L),
+            results.map { it.id }.toSet()
+        )
+    }
 }
