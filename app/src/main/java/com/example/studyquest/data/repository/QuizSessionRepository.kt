@@ -18,6 +18,7 @@ class QuizSessionRepository(
         correctAnswers: Int,
         totalQuestions: Int
     ): Boolean {
+
         require(sessionId > 0L) {
             "Session ID must be positive."
         }
@@ -31,7 +32,8 @@ class QuizSessionRepository(
         }
 
         val session = QuizSessionEntity(
-            id = sessionId,
+            // Keep id = 0 for Room auto-generation.
+            sessionKey = sessionId.toString(),
             difficulty = difficulty,
             correctAnswers = correctAnswers,
             totalQuestions = totalQuestions
@@ -39,6 +41,7 @@ class QuizSessionRepository(
 
         val insertedId = dao.insertSession(session)
 
+        // -1 means the session already exists.
         return insertedId != -1L
     }
 }

@@ -4,6 +4,7 @@ package com.example.studyquest.data.local
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.studyquest.data.repository.QuizSessionRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -119,7 +120,9 @@ class QuizSessionDaoTest {
         dao.deleteAllSessions()
 
         assertEquals(0, dao.getSessionCount())
-        assertTrue(dao.observeAllSessions().first().isEmpty())
+        assertTrue(
+            dao.observeAllSessions().first().isEmpty()
+        )
     }
 
     @Test
@@ -143,8 +146,15 @@ class QuizSessionDaoTest {
         val results = dao.observeAllSessions().first()
 
         assertEquals(2, results.size)
-        assertNotEquals(results[0].id, results[1].id)
-        assertTrue(results.all { it.id > 0 })
+
+        assertNotEquals(
+            results[0].id,
+            results[1].id
+        )
+
+        assertTrue(
+            results.all { it.id > 0 }
+        )
     }
 
     @Test
@@ -200,9 +210,68 @@ class QuizSessionDaoTest {
         val results = dao.observeAllSessions().first()
 
         assertEquals(2, results.size)
+
         assertEquals(
             setOf(50000002L, 50000003L),
             results.map { it.id }.toSet()
+        )
+    }
+
+    @Test
+    fun sameSessionKeyIsSavedOnlyOnce() = runBlocking {
+        val repository = QuizSessionRepository(dao)
+
+        val firstSave = repository.saveQuizResult(
+            sessionId = 123456L,
+            difficulty = "Beginner",
+            correctAnswers = 8,
+            totalQuestions = 10
+        )
+
+        val secondSave = repository.saveQuizResult(
+            sessionId = 123456L,
+            difficulty = "Beginner",
+            correctAnswers = 4,
+            totalQuestions = 10
+        )
+
+        val results = dao.observeAllSessions().first()
+
+        assertTrue(firstSave)
+        assertFalse(secondSave)
+
+        assertEquals(1, results.size)
+        assertEquals("123456", results[0].sessionKey)
+        assertEquals(8, results[0].correctAnswers)
+    }
+
+    @Test
+    fun databaseIdIsIndependentOfSessionKey() = runBlocking {
+        val repository = QuizSessionRepository(dao)
+
+        val largeSessionId = Long.MAX_VALUE - 100L
+
+        val saved = repository.saveQuizResult(
+            sessionId = largeSessionId,
+            difficulty = "Advanced",
+            correctAnswers = 9,
+            totalQuestions = 10
+        )
+
+        val result = dao.observeAllSessions()
+            .first()
+            .single()
+
+        assertTrue(saved)
+
+        assertEquals(
+            1L,
+            result.id
+        )
+
+        assertEquals(
+            largeSessionId.toString(),
+            result.sessionKey
         )
     }
 }
