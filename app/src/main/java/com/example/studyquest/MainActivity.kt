@@ -13,10 +13,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyquest.data.local.StudyQuestDatabase
 import com.example.studyquest.data.remote.DictionaryApiClient
 import com.example.studyquest.data.repository.DictionaryRepository
+import com.example.studyquest.data.repository.LearningPreferencesRepository
 import com.example.studyquest.data.repository.QuizSessionRepository
 import com.example.studyquest.ui.navigation.StudyQuestNavHost
 import com.example.studyquest.ui.theme.StudyQuestTheme
 import com.example.studyquest.ui.viewmodel.DictionaryViewModel
+import com.example.studyquest.ui.viewmodel.LearningSettingsViewModel
 import com.example.studyquest.ui.viewmodel.QuizHistoryViewModel
 
 class MainActivity : ComponentActivity() {
@@ -35,12 +37,15 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val learningPreferencesRepository by lazy {
+        LearningPreferencesRepository(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContent {
-
             val historyViewModel: QuizHistoryViewModel = viewModel(
                 factory = QuizHistoryViewModel.Factory(
                     quizRepository
@@ -53,14 +58,20 @@ class MainActivity : ComponentActivity() {
                 )
             )
 
+            val settingsViewModel: LearningSettingsViewModel = viewModel(
+                factory = LearningSettingsViewModel.Factory(
+                    learningPreferencesRepository
+                )
+            )
+
             StudyQuestTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
-
                     StudyQuestNavHost(
                         historyViewModel = historyViewModel,
                         dictionaryViewModel = dictionaryViewModel,
+                        settingsViewModel = settingsViewModel,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }

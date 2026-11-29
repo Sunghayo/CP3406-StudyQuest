@@ -1,12 +1,13 @@
 
 package com.example.studyquest.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -16,6 +17,8 @@ import com.example.studyquest.ui.quiz.QuizScreen
 import com.example.studyquest.ui.settings.SettingsScreen
 import com.example.studyquest.ui.statistics.StatisticsScreen
 import com.example.studyquest.ui.viewmodel.DictionaryViewModel
+import com.example.studyquest.ui.viewmodel.LearningSettingsState
+import com.example.studyquest.ui.viewmodel.LearningSettingsViewModel
 import com.example.studyquest.ui.viewmodel.QuizHistoryViewModel
 
 private object Routes {
@@ -29,17 +32,30 @@ private object Routes {
 fun StudyQuestNavHost(
     historyViewModel: QuizHistoryViewModel,
     dictionaryViewModel: DictionaryViewModel,
+    settingsViewModel: LearningSettingsViewModel,
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
 
-    var difficulty by rememberSaveable {
-        mutableStateOf("Intermediate")
+    val settingsState by settingsViewModel.uiState
+        .collectAsState()
+
+    val preferences = when (val state = settingsState) {
+        is LearningSettingsState.Ready -> state.preferences
+
+        LearningSettingsState.Loading -> {
+            Box(
+                modifier = modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+            return
+        }
     }
 
-    var largeTextEnabled by rememberSaveable {
-        mutableStateOf(false)
-    }
+    val difficulty = preferences.difficulty
+    val largeTextEnabled = preferences.largeTextEnabled
 
     NavHost(
         navController = navController,
@@ -68,15 +84,13 @@ fun StudyQuestNavHost(
         }
 
         composable(Routes.QUIZ) {
-            val dictionaryState by dictionaryViewModel.uiState
-                .collectAsState()
+            val dictionaryState by dictionaryViewModel
+                .uiState.collectAsState()
 
             QuizScreen(
                 difficulty = difficulty,
                 largeTextEnabled = largeTextEnabled,
-
                 saveStatus = historyViewModel.saveStatus,
-
                 dictionaryState = dictionaryState,
 
                 onStartQuiz = {
@@ -111,12 +125,15 @@ fun StudyQuestNavHost(
             SettingsScreen(
                 difficulty = difficulty,
                 largeTextEnabled = largeTextEnabled,
-                onDifficultyChange = {
-                    difficulty = it
+
+                onDifficultyChange = { value ->
+                    settingsViewModel.changeDifficulty(value)
                 },
-                onLargeTextChange = {
-                    largeTextEnabled = it
+
+                onLargeTextChange = { enabled ->
+                    settingsViewModel.changeLargeText(enabled)
                 },
+
                 onBack = {
                     navController.popBackStack()
                 }

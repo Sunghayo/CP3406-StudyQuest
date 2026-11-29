@@ -51,7 +51,7 @@ dependencies {
 
     // Compose
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -70,9 +70,12 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    // Retrofit and JSON Converter
+    // Retrofit and Gson
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.gson)
+
+    // Preferences DataStore
+    implementation(libs.androidx.datastore.preferences)
 
     // Unit Tests
     testImplementation(libs.junit)

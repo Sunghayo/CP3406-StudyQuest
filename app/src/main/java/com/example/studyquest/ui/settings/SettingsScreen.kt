@@ -52,10 +52,16 @@ fun SettingsScreen(
             style = MaterialTheme.typography.bodyMedium
         )
 
-        listOf("Beginner", "Intermediate", "Advanced").forEach { level ->
+        listOf(
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+        ).forEach { level ->
             FilterChip(
                 selected = difficulty == level,
-                onClick = { onDifficultyChange(level) },
+                onClick = {
+                    onDifficultyChange(level)
+                },
                 label = {
                     Text(level)
                 },
@@ -107,9 +113,8 @@ fun SettingsScreen(
         )
 
         Text(
-            text = "Permanent preference storage will be added in a later development stage.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            text = "Your learning preferences are saved on this device.",
+            style = MaterialTheme.typography.bodyMedium
         )
 
         Spacer(modifier = Modifier.height(16.dp))
